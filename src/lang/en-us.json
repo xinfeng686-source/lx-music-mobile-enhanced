@@ -1,4 +1,7 @@
 {
+  "list_listening_position_enable": "Memory: on",
+  "list_listening_position_disable": "Memory: off",
+  "list_listening_position_last": "Last listened",
   "list_skip_song_scope": "This song only",
   "list_skip_switch": "Switch",
   "list_skip_unavailable": "Play from a playlist to configure skipping",

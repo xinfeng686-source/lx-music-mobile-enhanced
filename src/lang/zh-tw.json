@@ -1,4 +1,7 @@
 {
+  "list_listening_position_enable": "記憶：開啟",
+  "list_listening_position_disable": "記憶：關閉",
+  "list_listening_position_last": "上次聽到",
   "list_skip_song_scope": "僅適用於本首歌曲",
   "list_skip_switch": "切換",
   "list_skip_unavailable": "僅在從列表播放時設定片頭片尾",

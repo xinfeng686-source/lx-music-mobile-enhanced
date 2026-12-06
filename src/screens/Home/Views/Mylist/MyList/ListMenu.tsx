@@ -5,6 +5,7 @@ import { LIST_IDS } from '@/config/constant'
 import musicSdk from '@/utils/musicSdk'
 import { scaleSizeW } from '@/utils/pixelRatio'
 import listState from '@/store/list/state'
+import { getListeningPositions, setRememberListeningPosition } from '@/core/listeningPosition'
 
 export interface SelectInfo {
   listInfo: LX.List.MyListInfo
@@ -15,7 +16,7 @@ export interface SelectInfo {
 }
 const initSelectInfo = {}
 
-const menuItemWidth = scaleSizeW(110)
+const menuItemWidth = scaleSizeW(160)
 
 
 export interface ListMenuProps {
@@ -90,6 +91,7 @@ export default forwardRef<ListMenuType, ListMenuProps>(({
       { action: 'new', label: t('list_create') },
       { action: 'rename', disabled: !rename, label: t('list_rename') },
       { action: 'sort', label: t('list_sort') },
+      { action: 'rememberPosition', label: t(getListeningPositions()[listInfo.id] ? 'list_listening_position_enable' : 'list_listening_position_disable') },
       { action: 'duplicateMusic', label: t('lists__duplicate') },
       { action: 'local_file', disabled: !local_file, label: t('list_select_local_file') },
       { action: 'sync', disabled: !sync || !local_file, label: t('list_sync') },
@@ -103,6 +105,9 @@ export default forwardRef<ListMenuType, ListMenuProps>(({
   const handleMenuPress = ({ action }: typeof menus[number]) => {
     const selectInfo = selectInfoRef.current
     switch (action) {
+      case 'rememberPosition':
+        setRememberListeningPosition(selectInfo.listInfo.id, !getListeningPositions()[selectInfo.listInfo.id])
+        break
       case 'new':
         onNew(Math.max(selectInfo.index - 1, 0))
         break

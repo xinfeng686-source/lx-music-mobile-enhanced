@@ -1,5 +1,5 @@
 import { playList } from '@/core/player/player'
-import { useMemo, useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react'
+import { useMemo, useRef, useState, useEffect, forwardRef, useImperativeHandle, useSyncExternalStore } from 'react'
 import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, type FlatListProps } from 'react-native'
 
 import listState from '@/store/list/state'
@@ -14,6 +14,7 @@ import type { Position } from './ListMenu'
 import type { SelectMode } from './MultipleModeBar'
 import { useActiveListId } from '@/store/list/hook'
 import { useSettingValue } from '@/store/setting/hook'
+import { getListeningPositions, subscribeListeningPositions } from '@/core/listeningPosition'
 
 type FlatListType = FlatListProps<LX.Music.MusicInfo>
 
@@ -47,6 +48,7 @@ const usePlayIndex = () => {
 const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, onSelectAll }, ref) => {
   // const t = useI18n()
   const flatListRef = useRef<FlatList>(null)
+  const [viewportHeight, setViewportHeight] = useState(0)
   const [currentList, setList] = useState<LX.List.ListMusics>([])
   const listFirstScrollRef = useRef(false)
   const isMultiSelectModeRef = useRef(false)
@@ -59,7 +61,13 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
   const rowInfo = useRef(getRowInfo())
   const isShowAlbumName = useSettingValue('list.isShowAlbumName')
   const isShowInterval = useSettingValue('list.isShowInterval')
-  // console.log('render music list')
+  const activeListId = useActiveListId()
+  const listeningPositions = useSyncExternalStore(subscribeListeningPositions, getListeningPositions)
+  const rememberedMusicId = listeningPositions[activeListId]?.musicId
+  const rememberedIndex = rememberedMusicId ? currentList.findIndex(music => music.id == rememberedMusicId) : -1
+  const columns = rowInfo.current.rowNum ?? 1
+  const rowsAfterBookmark = Math.ceil(currentList.length / columns) - Math.floor(rememberedIndex / columns)
+  const bookmarkBottomPadding = rememberedIndex < 0 ? 0 : Math.max(0, viewportHeight - rowsAfterBookmark * ITEM_HEIGHT)
 
   useImperativeHandle(ref, () => ({
     setIsMultiSelectMode(isMultiSelectMode) {
@@ -114,6 +122,7 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
           setSelectedList([])
           setList([...list])
           requestAnimationFrame(() => {
+            if (currentListIdRef.current != id) return
             isUpdateingList = false
             listFirstScrollRef.current = true
             if (waitJumpListPositionRef.current) {
@@ -124,6 +133,14 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
                   return
                 } catch {}
               }
+            }
+            const rememberedId = getListeningPositions()[id]?.musicId
+            const rememberedIndex = rememberedId ? list.findIndex(music => music.id == rememberedId) : -1
+            if (rememberedIndex >= 0) {
+              try {
+                flatListRef.current?.scrollToIndex({ index: Math.floor(rememberedIndex / (rowInfo.current.rowNum ?? 1)), viewPosition: 0, animated: false })
+                return
+              } catch {}
             }
             flatListRef.current?.scrollToOffset({ offset: position, animated: false })
           })
@@ -254,6 +271,7 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
       item={item}
       index={index}
       activeIndex={activeIndex}
+      isRemembered={item.id == rememberedMusicId}
       onPress={handlePress}
       onLongPress={handleLongPress}
       onShowMenu={onShowMenu}
@@ -272,6 +290,8 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
     <FlatList
       ref={flatListRef}
       onScroll={handleScroll}
+      onLayout={event => { setViewportHeight(event.nativeEvent.layout.height) }}
+      contentContainerStyle={bookmarkBottomPadding ? { paddingBottom: bookmarkBottomPadding } : undefined}
       style={styles.list}
       data={currentList}
       maxToRenderPerBatch={4}
@@ -283,7 +303,7 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
       initialNumToRender={12}
       renderItem={renderItem}
       keyExtractor={getkey}
-      extraData={activeIndex}
+      extraData={{ activeIndex, rememberedMusicId }}
       getItemLayout={getItemLayout}
     />
   )

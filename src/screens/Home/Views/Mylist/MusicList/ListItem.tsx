@@ -9,14 +9,16 @@ import { useAssertApiSupport } from '@/store/common/hook'
 import { scaleSizeH } from '@/utils/pixelRatio'
 import Text from '@/components/common/Text'
 import Badge from '@/components/common/Badge'
+import { useI18n } from '@/lang'
 
 export const ITEM_HEIGHT = scaleSizeH(LIST_ITEM_HEIGHT)
 
 
-export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPress, selectedList, rowInfo, isShowAlbumName, isShowInterval }: {
+export default memo(({ item, index, activeIndex, isRemembered = false, onPress, onShowMenu, onLongPress, selectedList, rowInfo, isShowAlbumName, isShowInterval }: {
   item: LX.Music.MusicInfo
   index: number
   activeIndex: number
+  isRemembered?: boolean
   onPress: (item: LX.Music.MusicInfo, index: number) => void
   onLongPress: (item: LX.Music.MusicInfo, index: number) => void
   onShowMenu: (item: LX.Music.MusicInfo, index: number, position: { x: number, y: number, w: number, h: number }) => void
@@ -26,6 +28,7 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
   isShowInterval: boolean
 }) => {
   const theme = useTheme()
+  const t = useI18n()
 
   const isSelected = selectedList.includes(item)
   // console.log(item.name, selectedList, selectedList.includes(item))
@@ -60,6 +63,11 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
             <Text style={styles.listItemSingleText} size={11} color={active ? theme['c-primary-alpha-200'] : theme['c-500']} numberOfLines={1}>
               {singer}
             </Text>
+            {isRemembered ? (
+              <View style={{ ...styles.listeningBadge, backgroundColor: theme['c-primary-background'], borderColor: theme['c-primary-alpha-800'], shadowColor: theme['c-primary-dark-300-alpha-800'] }}>
+                <Text size={10} numberOfLines={1} color={theme.isDark ? theme['c-primary-font'] : theme['c-primary-dark-300']}>{t('list_listening_position_last')}</Text>
+              </View>
+            ) : null}
           </View>
         </View>
         {
@@ -80,6 +88,7 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
     prevProps.index === nextProps.index &&
     prevProps.isShowAlbumName === nextProps.isShowAlbumName &&
     prevProps.isShowInterval === nextProps.isShowInterval &&
+    prevProps.isRemembered === nextProps.isRemembered &&
     prevProps.activeIndex != nextProps.index &&
     nextProps.activeIndex != nextProps.index &&
     nextProps.selectedList.includes(nextProps.item) == prevProps.selectedList.includes(nextProps.item)
@@ -88,6 +97,20 @@ export default memo(({ item, index, activeIndex, onPress, onShowMenu, onLongPres
 
 
 const styles = createStyle({
+  listeningBadge: {
+    flexShrink: 0,
+    alignSelf: 'center',
+    marginLeft: 6,
+    marginRight: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 10,
+    borderWidth: 0.5,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 1,
+  },
   listItem: {
     // width: '50%',
     flexDirection: 'row',
