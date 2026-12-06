@@ -1,4 +1,6 @@
 {
+  "setting_list_show_update_menu": "Show Update in playlist menu",
+  "setting_list_show_duplicate_menu": "Show Duplicate songs in playlist menu",
   "list_listening_position_enable": "Memory: on",
   "list_listening_position_disable": "Memory: off",
   "list_listening_position_last": "Last listened",

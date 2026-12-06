@@ -4,6 +4,7 @@ import Menu, { type Menus, type MenuType, type Position } from '@/components/com
 import { LIST_IDS } from '@/config/constant'
 import musicSdk from '@/utils/musicSdk'
 import { scaleSizeW } from '@/utils/pixelRatio'
+import settingState from '@/store/setting/state'
 import listState from '@/store/list/state'
 import { getListeningPositions, setRememberListeningPosition } from '@/core/listeningPosition'
 
@@ -92,9 +93,9 @@ export default forwardRef<ListMenuType, ListMenuProps>(({
       { action: 'rename', disabled: !rename, label: t('list_rename') },
       { action: 'sort', label: t('list_sort') },
       { action: 'rememberPosition', label: t(getListeningPositions()[listInfo.id] ? 'list_listening_position_enable' : 'list_listening_position_disable') },
-      { action: 'duplicateMusic', label: t('lists__duplicate') },
+      ...(settingState.setting['list.showDuplicateMenu'] ? [{ action: 'duplicateMusic', label: t('lists__duplicate') }] : []),
       { action: 'local_file', disabled: !local_file, label: t('list_select_local_file') },
-      { action: 'sync', disabled: !sync || !local_file, label: t('list_sync') },
+      ...(settingState.setting['list.showUpdateMenu'] ? [{ action: 'sync', disabled: !sync || !local_file, label: t('list_sync') }] : []),
       { action: 'import', label: t('list_import') },
       { action: 'export', label: t('list_export') },
       // { action: 'changePosition', label: t('change_position') },

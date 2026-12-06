@@ -65,6 +65,8 @@ declare global {
        * 是否显示退出按钮
        */
       'common.showExitBtn': boolean
+      'list.showUpdateMenu': boolean
+      'list.showDuplicateMenu': boolean
 
       /**
        * 使用系统文件选择器

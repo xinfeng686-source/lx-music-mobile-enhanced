@@ -1,4 +1,6 @@
 {
+  "setting_list_show_update_menu": "在歌單選單顯示「更新」",
+  "setting_list_show_duplicate_menu": "在歌單選單顯示「重複歌曲」",
   "list_listening_position_enable": "記憶：開啟",
   "list_listening_position_disable": "記憶：關閉",
   "list_listening_position_last": "上次聽到",

@@ -9,6 +9,7 @@ import { NAV_MENUS } from '@/config/constant'
 import type { InitState } from '@/store/common/state'
 // import { navigations } from '@/navigation'
 // import commonState from '@/store/common/state'
+import commonState from '@/store/common/state'
 import { setNavActiveId } from '@/core/common'
 import Text from '@/components/common/Text'
 import { useSettingValue } from '@/store/setting/hook'
@@ -82,12 +83,12 @@ const MenuItem = ({ id, icon, onPress }: {
   const theme = useTheme()
 
   return activeId == id
-    ? <View style={styles.menuItem}>
+    ? <TouchableOpacity disabled={id != 'nav_love'} style={styles.menuItem} onPress={() => { onPress(id) }}>
         <View style={styles.iconContent}>
           <Icon name={icon} size={20} color={theme['c-primary-font-active']} />
         </View>
         <Text style={styles.text} color={theme['c-primary-font']}>{t(id)}</Text>
-      </View>
+      </TouchableOpacity>
     : <TouchableOpacity style={styles.menuItem} onPress={() => { onPress(id) }}>
         <View style={styles.iconContent}>
           <Icon name={icon} size={20} color={theme['c-font-label']} />
@@ -109,6 +110,13 @@ export default memo(() => {
     }
 
     global.app_event.changeMenuVisible(false)
+    if (id == 'nav_love' && commonState.navActiveId == id) {
+      // Let the outer navigation drawer finish closing before opening the playlist drawer.
+      setTimeout(() => {
+        if (commonState.navActiveId == 'nav_love') global.app_event.changeLoveListVisible(true)
+      }, 400)
+      return
+    }
     setNavActiveId(id)
   }
 

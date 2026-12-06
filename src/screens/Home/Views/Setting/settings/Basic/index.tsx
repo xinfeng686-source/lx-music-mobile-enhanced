@@ -1,4 +1,8 @@
 import { memo } from 'react'
+import { View } from 'react-native'
+import { updateSetting } from '@/core/common'
+import { useSettingValue } from '@/store/setting/hook'
+import CheckBoxItem from '../../components/CheckBoxItem'
 
 import Theme from '../Theme'
 import Section from '../../components/Section'
@@ -20,6 +24,8 @@ import { useI18n } from '@/lang/i18n'
 
 export default memo(() => {
   const t = useI18n()
+  const showUpdate = useSettingValue('list.showUpdateMenu')
+  const showDuplicates = useSettingValue('list.showDuplicateMenu')
 
 
   return (
@@ -27,6 +33,12 @@ export default memo(() => {
       <IsStartupAutoPlay />
       <IsStartupPushPlayDetailScreen />
       <IsShowBackBtn />
+      <View style={{ marginTop: 5 }}>
+        <CheckBoxItem check={showUpdate} label={t('setting_list_show_update_menu')} onChange={value => { updateSetting({ 'list.showUpdateMenu': value }) }} />
+      </View>
+      <View style={{ marginTop: 5 }}>
+        <CheckBoxItem check={showDuplicates} label={t('setting_list_show_duplicate_menu')} onChange={value => { updateSetting({ 'list.showDuplicateMenu': value }) }} />
+      </View>
       <IsAutoHidePlayBar />
       <IsHomePageScroll />
       <IsAllowProgressBarSeek />

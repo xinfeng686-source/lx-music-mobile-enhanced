@@ -12,6 +12,8 @@ const defaultSetting: LX.AppSetting = {
   'common.allowProgressBarSeek': true,
   'common.showBackBtn': false,
   'common.showExitBtn': true,
+  'list.showUpdateMenu': true,
+  'list.showDuplicateMenu': true,
   'common.useSystemFileSelector': true,
   'common.alwaysKeepStatusbarHeight': false,
 
